@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
-"""Sum 33 v5 entrypoint: copy the committed entry.png to the output dir.
+"""Copy the committed entry.png to the output directory.
 
-Stdlib only. No network, no writes outside $MAKEFUN_OUTPUT_DIR, and it
-never removes the output directory itself (it only creates it and writes
-entry.png inside it), so it is safe under a bind-mounted /output.
+Standard library only. Reads MAKEFUN_OUTPUT_DIR (default "out"),
+creates the output directory if needed, and copies entry.png from
+the directory containing this script to <output>/entry.png.
+It never removes the output directory itself.
 """
+
 import os
 import shutil
+import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-SRC = HERE / "entry.png"
 
-
-def main():
+def main() -> int:
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SRC, out_dir / "entry.png")
+    src = Path(__file__).resolve().parent / "entry.png"
+    if not src.is_file():
+        print(f"error: entry.png not found next to {__file__}", file=sys.stderr)
+        return 1
+    dst = out_dir / "entry.png"
+    shutil.copyfile(src, dst)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
